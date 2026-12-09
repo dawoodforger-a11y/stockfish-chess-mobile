@@ -19,7 +19,7 @@
 #board cg-board square.check{background:radial-gradient(circle,rgba(239,45,45,.98) 0%,rgba(220,38,38,.78) 58%,rgba(185,28,28,.42) 100%)!important}#board cg-board square.check piece{filter:sepia(1) saturate(8) hue-rotate(315deg) brightness(1.08)!important}#board{overflow:visible}#board.theme-chess cg-board{background-color:#eeeed2!important;background-image:conic-gradient(#769656 25%,#eeeed2 0 50%,#769656 0 75%,#eeeed2 0)!important;background-size:25% 25%!important}#board.theme-lichess cg-board{background-color:#f0d9b5!important;background-image:conic-gradient(#b58863 25%,#f0d9b5 0 50%,#b58863 0 75%,#f0d9b5 0)!important;background-size:25% 25%!important}.controls,.tools{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:14px}button,select{border:1px solid var(--border);border-radius:11px;padding:12px;font-size:14px;font-weight:650;min-height:44px;background:var(--panel2);color:var(--text)}button.primary{background:var(--accent);color:var(--accentText);border-color:transparent}.setting{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);font-size:14px}.setting select{max-width:60%;padding:9px}input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}#message{color:var(--accent);font-size:13px;min-height:22px;margin-top:12px}.small{color:var(--muted);font-size:12px;line-height:1.5}#moves{color:var(--muted);font-size:13px;line-height:1.8;overflow-wrap:anywhere;min-height:20px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.stat{background:var(--panel2);border-radius:12px;padding:12px;text-align:center}.stat strong{display:block;font-size:22px;color:var(--accent)}.stat span{font-size:11px;color:var(--muted)}.tools{grid-template-columns:repeat(2,1fr)}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}@media(min-width:600px){.panel{padding:20px}}
 </style></head><body>
 <header><div class="brand">♟ <span>Stockfish</span> Chess</div><div class="status">Local chess ready</div></header><main>
-<section class="panel"><div class="topline"><h2>Play a game</h2><select id="mode"><option value="friend">Play a Friend</option><option value="bot">Play Bots (coming next)</option></select></div><div class="player"><span class="avatar">♟</span><span id="blackName">Black</span></div><div id="boardWrap"><div id="board" class="cg-wrap theme-chess"></div><div id="promotionBackdrop" aria-hidden="true"></div><div id="promotionPicker" role="group" aria-label="Choose promotion piece">
+<section class="panel"><div class="topline"><h2>Play a game</h2><select id="mode"><option value="friend">Play a Friend</option><option value="engine">Play Stockfish 19</option></select></div><label class="setting" id="engineLevelRow" hidden>Engine difficulty<select id="engineLevel"><option value="1">Level 1 · Beginner</option><option value="2">Level 2 · Easy</option><option value="3" selected>Level 3 · Intermediate</option><option value="4">Level 4 · Club</option><option value="5">Level 5 · Advanced</option><option value="6">Level 6 · Expert</option><option value="7">Level 7 · Master</option></select></label><div class="player"><span class="avatar">♟</span><span id="blackName">Black</span></div><div id="boardWrap"><div id="board" class="cg-wrap theme-chess"></div><div id="promotionBackdrop" aria-hidden="true"></div><div id="promotionPicker" role="group" aria-label="Choose promotion piece">
 <button type="button" data-piece="q" aria-label="Promote to queen"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M10 16 17 39H47L54 16 43 24 32 9 21 24Z" fill="#fff" stroke="#343a35" stroke-width="3.2" stroke-linejoin="round"/><circle cx="10" cy="13" r="4" fill="#fff" stroke="#343a35" stroke-width="2.5"/><circle cx="21" cy="21" r="3.5" fill="#fff" stroke="#343a35" stroke-width="2.5"/><circle cx="32" cy="8" r="4" fill="#fff" stroke="#343a35" stroke-width="2.5"/><circle cx="43" cy="21" r="3.5" fill="#fff" stroke="#343a35" stroke-width="2.5"/><circle cx="54" cy="13" r="4" fill="#fff" stroke="#343a35" stroke-width="2.5"/><path d="M17 43H47L51 50H13Z M12 54H52V59H12Z" fill="#fff" stroke="#343a35" stroke-width="3" stroke-linejoin="round"/></svg></button>
 <button type="button" data-piece="n" aria-label="Promote to knight"><svg viewBox="0 0 64 64" aria-hidden="true">
 <path d="M17 51C18 45 21 40 26 35L34 28C36 26 36 23 33 21L27 17 22 21 18 29 12 32 9 28 15 21 18 14 27 9 31 5 37 12 45 15C52 18 56 25 56 35V43L52 51Z" fill="#fff" stroke="#343a35" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -39,7 +39,7 @@
 <section class="panel"><h2>Save & continue</h2><p class="small">Save stores your current position on this phone. Resume saved game brings that exact game back, even after you close the page. Saving again replaces the previous saved game.</p><div class="tools"><button id="save" class="primary">Save current game</button><button id="resume">Resume saved game</button><button id="pgn">Export PGN</button><button id="fen">Copy FEN</button><button id="loadFen">Load FEN</button><button id="clear">Delete saved game</button><button id="testPromotion">Test pawn promotion</button></div><p class="small" id="saveStatus" aria-live="polite">No save status yet.</p></section>
 <section class="panel"><h2>Move history</h2><div id="moves">No moves yet.</div></section>
 <section class="panel"><h2>Game statistics</h2><div class="stats"><div class="stat"><strong id="wins">0</strong><span>White wins</span></div><div class="stat"><strong id="losses">0</strong><span>Black wins</span></div><div class="stat"><strong id="draws">0</strong><span>Draws</span></div></div><p class="small">Local totals only, not an online rating.</p></section>
-<section class="panel"><h2>Engine status</h2><p class="small">Stockfish 19 is not connected to the browser yet. A browser-compatible engine is still needed for computer opponents and game analysis.</p></section>
+<section class="panel"><h2>Engine status</h2><p class="small" id="engineStatus" aria-live="polite">Stockfish 19 engine will load when you select Play Stockfish 19. The first load requires an internet connection.</p></section>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script><script type="module">
 import{Chessground}from"https://esm.sh/chessground@9.2.1";
@@ -53,6 +53,71 @@ function message(){if(game.in_checkmate()){$("message").textContent="Checkmate! 
 function refresh(){const last=game.history({verbose:true}).slice(-1)[0];ground.set({fen:game.fen(),turnColor:game.turn()==="w"?"white":"black",lastMove:last?[last.from,last.to]:[],check:game.in_check(),coordinates:cfg.coordinates,movable:{free:false,color:game.turn()==="w"?"white":"black",dests:destinations(),showDests:true,events:{after:(orig,dest)=>{window.setTimeout(()=>moved(orig,dest),0)}}}});$("moves").textContent=game.history().length?game.history().map((m,i)=>(i%2===0?(Math.floor(i/2)+1)+". ":"")+m).join(" "):"No moves yet.";message();persist()}
 function sound(kind){if(!cfg.sound)return;let ctx;try{const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;ctx=new Audio();const play=()=>{const duration=kind==="checkmate"?.12:.035,rate=ctx.sampleRate,count=Math.floor(rate*duration),buffer=ctx.createBuffer(1,count,rate),samples=buffer.getChannelData(0);for(let n=0;n<count;n++){const fade=1-n/count;samples[n]=(Math.random()*2-1)*fade}const source=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();source.buffer=buffer;filter.type="lowpass";filter.frequency.value=kind==="checkmate"?1800:2400;gain.gain.setValueAtTime(.0001,ctx.currentTime);gain.gain.linearRampToValueAtTime(kind==="checkmate"?.012:.008,ctx.currentTime+.003);gain.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+duration);source.connect(filter);filter.connect(gain);gain.connect(ctx.destination);source.start();source.onended=()=>ctx.close()};if(ctx.state==="suspended")ctx.resume().then(play).catch(()=>ctx.close());else play()}catch(error){if(ctx)ctx.close().catch(()=>{});console.warn("Audio unavailable",error)}}
 function apply(){document.documentElement.dataset.theme=cfg.appTheme;board.classList.remove("theme-chess","theme-lichess");board.classList.add("theme-"+cfg.boardTheme);$("appTheme").value=cfg.appTheme;$("boardTheme").value=cfg.boardTheme;$("coordinates").checked=cfg.coordinates;$("sound").checked=cfg.sound;if(ground)ground.set({coordinates:cfg.coordinates})}
+let engineWorker=null,engineReady=false,engineBusy=false,engineStarting=false,engineLevel=3,engineGeneration=0;
+const engineSkill=[0,0,3,6,9,12,16,20];
+const engineTime=[0,180,250,400,600,850,1200,1700];
+function engineStatus(text){$("engineStatus").textContent=text}
+function stopEngine(){
+  engineGeneration++;
+  if(engineWorker){try{engineWorker.postMessage("stop");engineWorker.terminate()}catch{}}
+  engineWorker=null;engineReady=false;engineBusy=false;engineStarting=false;
+}
+function startEngine(){
+  if(engineReady||engineStarting)return;
+  engineStarting=true;engineStatus("Loading Stockfish 19 Lite… first load downloads about 1.7 MB.");
+  try{
+    engineWorker=new Worker("./engine-worker.js");
+    engineWorker.onmessage=event=>{
+      const line=String(event.data||"");
+      if(line==="uciok"){
+        engineWorker.postMessage("setoption name Skill Level value "+engineSkill[engineLevel]);
+        engineWorker.postMessage("isready");
+      }else if(line==="readyok"){
+        engineReady=true;engineStarting=false;
+        engineStatus("Stockfish 19 Lite is ready. Playing offline after the engine has loaded.");
+        if($("mode").value==="engine"&&game.turn()==="b")requestEngineMove();
+      }else if(line.startsWith("bestmove")){
+        engineBusy=false;
+        if($("mode").value!=="engine")return;
+        const match=line.match(/^bestmove\s([a-h][1-8])([a-h][1-8])([qrbn])?/);
+        if(!match)return;
+        const move=game.move({from:match[1],to:match[2],promotion:match[3]||"q"});
+        if(move){sound("move");refresh()}
+      }else if(line.startsWith("info depth")&&$("mode").value==="engine"){
+        const score=line.match(/score cp (-?\d+)/);
+        if(score)engineStatus("Stockfish 19 Lite is thinking… evaluation "+(Number(score[1])/100).toFixed(2));
+      }
+    };
+    engineWorker.onerror=()=>{
+      engineStarting=false;engineReady=false;
+      engineStatus("Engine could not load. Check your connection and refresh the page.");
+      $("message").textContent="Stockfish engine failed to load.";
+    };
+    engineWorker.postMessage("uci");
+  }catch(error){
+    engineStarting=false;engineStatus("Engine worker could not start in this browser.");
+  }
+}
+function requestEngineMove(){
+  if(!engineReady||engineBusy||$("mode").value!=="engine"||game.game_over()||game.turn()!=="b")return;
+  engineBusy=true;
+  engineWorker.postMessage("setoption name Skill Level value "+engineSkill[engineLevel]);
+  engineWorker.postMessage("ucinewgame");
+  engineWorker.postMessage("isready");
+  const generation=engineGeneration;
+  const begin=()=>{
+    if(generation!==engineGeneration||!engineWorker||$("mode").value!=="engine")return;
+    engineWorker.postMessage("position fen "+game.fen());
+    engineWorker.postMessage("go movetime "+engineTime[engineLevel]);
+  };
+  const previous=engineWorker.onmessage;
+  engineWorker.onmessage=event=>{
+    const line=String(event.data||"");
+    if(line==="readyok"){engineWorker.onmessage=previous;begin();return}
+    previous(event);
+  };
+}
+
 function openPromotionChooser(from,to){
   pendingPromotion={from,to};
   const picker=$("promotionPicker"),backdrop=$("promotionBackdrop"),orientation=ground.state.orientation;
@@ -90,6 +155,7 @@ function selectPromotion(piece){
   }
   sound("move");
   refresh();
+  if($("mode").value==="engine"&&game.turn()==="b")requestEngineMove();
 }
 function moved(from,to){
   const piece=game.get(from);
@@ -97,9 +163,11 @@ function moved(from,to){
     openPromotionChooser(from,to);
     return;
   }
+  if($("mode").value==="engine"&&game.turn()==="b")return;
   if(!game.move({from,to})){refresh();return}
   sound("move");
   refresh();
+  if($("mode").value==="engine"&&game.turn()==="b")requestEngineMove();
 }
 $("promotionPicker").addEventListener("click",event=>{
   const button=event.target.closest("button");
@@ -116,7 +184,17 @@ window.addEventListener("keydown",event=>{
 ground=Chessground(board,{fen:game.fen(),orientation:"white",coordinates:cfg.coordinates,animation:{enabled:true,duration:180},movable:{free:false,color:"white",dests:destinations(),showDests:true,events:{after:moved}},premovable:{enabled:false}});
 $("appTheme").onchange=e=>{cfg.appTheme=e.target.value;saveCfg();apply()};$("boardTheme").onchange=e=>{cfg.boardTheme=e.target.value;saveCfg();apply()};$("coordinates").onchange=e=>{cfg.coordinates=e.target.checked;saveCfg();apply()};$("sound").onchange=e=>{cfg.sound=e.target.checked;saveCfg();if(cfg.sound)sound("move")};$("testPromotion").onclick=()=>{game.load("7k/P7/8/8/8/8/8/7K w - - 0 1");recorded=false;closePromotionChooser();refresh();$("saveStatus").textContent="Test position loaded. Move the white pawn from a7 to a8 to test the on-board chooser.";};$("flip").onclick=()=>ground.toggleOrientation();$("undo").onclick=()=>{closePromotionChooser();if(game.undo()){recorded=false;refresh()}};
 $("newGame").onclick=()=>{if(game.history().length&&!confirm("Start a new game?"))return;closePromotionChooser();game.reset();recorded=false;refresh()};
-$("mode").onchange=e=>$("blackName").textContent=e.target.value==="bot"?"Computer opponent (coming next)":"Black";
+$("mode").onchange=e=>{
+  const againstEngine=e.target.value==="engine";
+  $("blackName").textContent=againstEngine?"Stockfish 19":"Black";
+  $("engineLevelRow").hidden=!againstEngine;
+  if(againstEngine){startEngine();if(engineReady&&game.turn()==="b")requestEngineMove()}
+  else{stopEngine();engineStatus("Stockfish engine is idle.")}
+};
+$("engineLevel").onchange=e=>{
+  engineLevel=Number(e.target.value)||3;
+  if(engineReady)engineWorker.postMessage("setoption name Skill Level value "+engineSkill[engineLevel]);
+};
 $("save").onclick=()=>{persist();$("saveStatus").textContent="Saved on this device. You can close the page and choose Resume saved game later.";};
 $("resume").onclick=()=>{closePromotionChooser();try{const s=JSON.parse(localStorage.getItem("sf-saved")||"null");if(!s){$("saveStatus").textContent="There is no saved game on this device yet. Play a move, then tap Save current game.";return}game.reset();if(s.pgn)game.load_pgn(s.pgn);else if(s.fen)game.load(s.fen);recorded=false;refresh();$("saveStatus").textContent="Your saved game has been restored."}catch{$("saveStatus").textContent="Could not restore saved game."}};
 $("clear").onclick=()=>{localStorage.removeItem("sf-saved");$("saveStatus").textContent="Saved game deleted from this device."};
