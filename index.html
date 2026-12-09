@@ -172,17 +172,26 @@ function selectPromotion(piece){
   refresh();
   if($("mode").value==="engine"&&game.turn()==="b")requestEngineMove();
 }
-function moved(from,to){
+let tapSelectedSquare=null;
+function commitHumanMove(from,to){
+  if($("mode").value==="engine"&&(game.turn()==="b"||!engineReady||engineBusy))return false;
   const piece=game.get(from);
   if(piece&&piece.type==="p"&&(to[1]==="8"||to[1]==="1")){
+    tapSelectedSquare=null;
     openPromotionChooser(from,to);
-    return;
+    return true;
   }
-  if($("mode").value==="engine"&&(game.turn()==="b"||!engineReady||engineBusy))return;
-  if(!game.move({from,to})){refresh();return}
+  const played=game.move({from,to});
+  if(!played)return false;
+  tapSelectedSquare=null;
   sound("move");
   refresh();
   if($("mode").value==="engine"&&game.turn()==="b")requestEngineMove();
+  return true;
+}
+function moved(from,to){
+  tapSelectedSquare=null;
+  if(!commitHumanMove(from,to))refresh();
 }
 $("promotionPicker").addEventListener("click",event=>{
   const button=event.target.closest("button");
@@ -197,6 +206,32 @@ window.addEventListener("keydown",event=>{
   if(event.key==="Escape"&&pendingPromotion)cancelPromotionChooser();
 });
 ground=Chessground(board,{fen:game.fen(),orientation:"white",coordinates:cfg.coordinates,animation:{enabled:true,duration:180},movable:{free:false,color:"white",dests:destinations(),showDests:true,events:{after:moved}},premovable:{enabled:false}});
+board.addEventListener("click",event=>{
+  if(pendingPromotion||event.detail===0)return;
+  const rect=board.getBoundingClientRect();
+  if(!rect.width||!rect.height)return;
+  const x=Math.max(0,Math.min(7,Math.floor((event.clientX-rect.left)/rect.width*8)));
+  const y=Math.max(0,Math.min(7,Math.floor((event.clientY-rect.top)/rect.height*8)));
+  const orientation=ground.state.orientation;
+  const file=orientation==="white"?x:7-x;
+  const rank=orientation==="white"?8-y:y+1;
+  const square="abcdefgh"[file]+rank;
+  if($("mode").value==="engine"&&(!engineReady||engineBusy||game.turn()!=="w"))return;
+  const piece=game.get(square);
+  if(!tapSelectedSquare){
+    if(piece&&piece.color===game.turn())tapSelectedSquare=square;
+    return;
+  }
+  if(square===tapSelectedSquare){tapSelectedSquare=null;return}
+  if(piece&&piece.color===game.turn()){
+    tapSelectedSquare=square;
+    return;
+  }
+  const from=tapSelectedSquare;
+  if(!commitHumanMove(from,square)){
+    if(!piece)tapSelectedSquare=null;
+  }
+});
 $("appTheme").onchange=e=>{cfg.appTheme=e.target.value;saveCfg();apply()};$("boardTheme").onchange=e=>{cfg.boardTheme=e.target.value;saveCfg();apply()};$("coordinates").onchange=e=>{cfg.coordinates=e.target.checked;saveCfg();apply()};$("sound").onchange=e=>{cfg.sound=e.target.checked;saveCfg();if(cfg.sound)sound("move")};$("testPromotion").onclick=()=>{game.load("7k/P7/8/8/8/8/8/7K w - - 0 1");recorded=false;closePromotionChooser();refresh();$("saveStatus").textContent="Test position loaded. Move the white pawn from a7 to a8 to test the on-board chooser.";};$("flip").onclick=()=>ground.toggleOrientation();$("undo").onclick=()=>{closePromotionChooser();if(engineBusy&&engineWorker){engineWorker.postMessage("stop");engineBusy=false}if(game.undo()){if($("mode").value==="engine"&&game.turn()==="b")game.undo();recorded=false;refresh();if($("mode").value==="engine"&&game.turn()==="b")requestEngineMove()}};
 $("newGame").onclick=()=>{if(game.history().length&&!confirm("Start a new game?"))return;closePromotionChooser();game.reset();recorded=false;refresh()};
 $("mode").onchange=e=>{
