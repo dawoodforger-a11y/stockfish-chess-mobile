@@ -94,9 +94,18 @@ function startEngine(){
     };
     engineWorker.onerror=event=>{
       engineStarting=false;engineReady=false;engineBusy=false;
-      const detail=event&&event.message?": "+event.message:"";
-      engineStatus("Engine worker error"+detail);
-      $("message").textContent="Stockfish engine failed to load. Reload and try again.";
+      const detail=[
+        event&&event.message?event.message:"No browser error message",
+        event&&event.filename?event.filename:"",
+        event&&event.lineno?"line "+event.lineno:""
+      ].filter(Boolean).join(" · ");
+      engineStatus("Stockfish worker failed: "+detail);
+      $("message").textContent="Engine worker failed to start. See Engine status below for the exact browser error.";
+    };
+    engineWorker.onmessageerror=event=>{
+      engineStarting=false;engineReady=false;engineBusy=false;
+      engineStatus("Stockfish worker message error: "+String(event&&event.data||"unreadable worker message"));
+      $("message").textContent="Engine communication failed. See Engine status below.";
     };
     engineWorker.postMessage("uci");
   }catch(error){
