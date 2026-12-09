@@ -69,6 +69,10 @@ function startEngine(){
     engineWorker=new Worker("./engine-worker.js");
     engineWorker.onmessage=event=>{
       const line=String(event.data||"");
+      if(line==="ENGINE_SCRIPT_LOADED"){engineStatus("Engine script loaded. Initializing Stockfish WebAssembly…");return}
+      if(line.startsWith("ENGINE_LOG:")){console.warn("Stockfish:",line.slice(12));return}
+      if(line.startsWith("ENGINE_ERROR:")){engineStarting=false;engineReady=false;engineBusy=false;engineStatus(line.slice(13));$("message").textContent="Stockfish initialization failed. Check your connection and reload.";return}
+
       if(line==="uciok"){
         engineWorker.postMessage("setoption name Skill Level value "+engineSkill[engineLevel]);
         engineWorker.postMessage("isready");
@@ -88,10 +92,11 @@ function startEngine(){
         if(score)engineStatus("Stockfish 19 Lite is thinking… evaluation "+(Number(score[1])/100).toFixed(2));
       }
     };
-    engineWorker.onerror=()=>{
-      engineStarting=false;engineReady=false;
-      engineStatus("Engine could not load. Check your connection and refresh the page.");
-      $("message").textContent="Stockfish engine failed to load.";
+    engineWorker.onerror=event=>{
+      engineStarting=false;engineReady=false;engineBusy=false;
+      const detail=event&&event.message?": "+event.message:"";
+      engineStatus("Engine worker error"+detail);
+      $("message").textContent="Stockfish engine failed to load. Reload and try again.";
     };
     engineWorker.postMessage("uci");
   }catch(error){
