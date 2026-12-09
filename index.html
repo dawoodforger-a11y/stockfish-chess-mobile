@@ -44,7 +44,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script><script type="module">
 import{Chessground}from"https://esm.sh/chessground@9.2.1";
 const game=new Chess(),board=document.getElementById("board"),$=id=>document.getElementById(id),base={appTheme:"navy",boardTheme:"chess",coordinates:true,sound:true};
-let cfg={...base},ground,recorded=false,pendingPromotion=null,reviewPly=null,engineTask=null,hintArrow=null,tapSelectedSquare=null;try{cfg={...base,...JSON.parse(localStorage.getItem("sf-settings")||"{}")}}catch{}if(!localStorage.getItem("sf-settings-v2")){cfg.sound=true;try{localStorage.setItem("sf-settings-v2","1");localStorage.setItem("sf-settings",JSON.stringify(cfg))}catch{}}function saveCfg(){try{localStorage.setItem("sf-settings",JSON.stringify(cfg))}catch{}}
+let cfg={...base},ground,recorded=false,pendingPromotion=null,reviewPly=null,engineTask=null,hintArrow=null;try{cfg={...base,...JSON.parse(localStorage.getItem("sf-settings")||"{}")}}catch{}if(!localStorage.getItem("sf-settings-v2")){cfg.sound=true;try{localStorage.setItem("sf-settings-v2","1");localStorage.setItem("sf-settings",JSON.stringify(cfg))}catch{}}function saveCfg(){try{localStorage.setItem("sf-settings",JSON.stringify(cfg))}catch{}}
 function destinations(){const d=new Map();for(const m of game.moves({verbose:true})){if(!d.has(m.from))d.set(m.from,[]);d.get(m.from).push(m.to)}return d}
 function stats(){let s={w:0,b:0,d:0};try{s={...s,...JSON.parse(localStorage.getItem("sf-stats")||"{}")}}catch{}$("wins").textContent=s.w;$("losses").textContent=s.b;$("draws").textContent=s.d;return s}
 function result(){if(recorded)return;recorded=true;const s=stats();if(game.in_checkmate()){if(game.turn()==="w")s.b++;else s.w++}else s.d++;try{localStorage.setItem("sf-stats",JSON.stringify(s))}catch{}stats()}
@@ -98,14 +98,13 @@ function refresh(){
   ground.set({
     fen:shown.fen(),
     turnColor:sideToMove,
-    selected:tapSelectedSquare||undefined,
     lastMove:last?[last.from,last.to]:[],
     check:shown.in_check(),
     coordinates:cfg.coordinates,
     premovable:{enabled:false},
     predroppable:{enabled:false},
-    draggable:{enabled:allowInput,distance:8,autoDistance:false,showGhost:false},
-    selectable:{enabled:false},
+    draggable:{enabled:allowInput},
+    selectable:{enabled:allowInput},
     movable:{
       free:false,
       color:sideToMove,
@@ -125,8 +124,17 @@ function refresh(){
 
   const arrowMove=hintArrow||(reviewing&&reviewPly>0?allMoves[reviewPly-1]:null);
   drawMoveArrow(arrowMove);
-  if(engineMode&&reviewing)$("message").textContent="Review mode · "+(shown.turn()==="w"?"White":"Black")+" to move";
-  else message();
+  if(reviewing){
+    $("message").textContent="Review mode · "+(shown.turn()==="w"?"White":"Black")+" to move";
+  }else if(game.game_over()){
+    message();
+  }else if(engineMode&&!engineReady){
+    $("message").textContent=engineStarting?"Stockfish is loading. The board will unlock when ready.":"Stockfish is not ready. Check Engine status below.";
+  }else if(engineMode&&engineBusy){
+    $("message").textContent=game.turn()==="w"?"Stockfish is analysing the position…":"Stockfish is thinking…";
+  }else{
+    message();
+  }
   persist();
 }
 function destinationsFor(position){const d=new Map();for(const m of position.moves({verbose:true})){if(!d.has(m.from))d.set(m.from,[]);d.get(m.from).push(m.to)}return d}
@@ -139,7 +147,7 @@ function engineStatus(text){$("engineStatus").textContent=text}
 function stopEngine(){
   engineGeneration++;
   if(engineWorker){try{engineWorker.postMessage("stop");engineWorker.terminate()}catch{}}
-  engineWorker=null;engineReady=false;engineBusy=false;engineStarting=false;
+  engineWorker=null;engineReady=false;engineBusy=false;engineStarting=false;engineTask=null;
 }
 function startEngine(){
   if(engineReady||engineStarting)return;
@@ -281,7 +289,6 @@ function commitHumanMove(from,to){
   return true;
 }
 function moved(from,to){
-  tapSelectedSquare=null;
   if(!commitHumanMove(from,to))refresh();
 }
 $("promotionPicker").addEventListener("click",event=>{
@@ -304,78 +311,10 @@ ground=Chessground(board,{
   movable:{free:false,color:"white",dests:destinations(),showDests:true,events:{after:moved}},
   premovable:{enabled:false},
   predroppable:{enabled:false},
-  draggable:{enabled:true,distance:8,autoDistance:false,showGhost:false},
-  selectable:{enabled:false},
+  draggable:{enabled:true},
+  selectable:{enabled:true},
   drawable:{enabled:false}
 });
-
-// Mobile/desktop tap-to-move layer. Chessground selectable is disabled so
-// there is only one tap handler; Chessground itself still handles dragging.
-let boardPointerStart=null;
-function squareAtPoint(clientX,clientY){
-  const rect=board.getBoundingClientRect();
-  if(!rect.width||!rect.height)return null;
-  const x=Math.max(0,Math.min(7,Math.floor((clientX-rect.left)/rect.width*8)));
-  const y=Math.max(0,Math.min(7,Math.floor((clientY-rect.top)/rect.height*8)));
-  const orientation=ground.state.orientation;
-  const file=orientation==="white"?x:7-x;
-  const rank=orientation==="white"?8-y:y+1;
-  return "abcdefgh"[file]+rank;
-}
-function handleBoardTap(square){
-  if(!square||pendingPromotion||reviewPly!==null||game.game_over())return;
-  if($("mode").value==="engine"&&(!engineReady||engineBusy||game.turn()!=="w"))return;
-
-  const piece=game.get(square);
-  if(!tapSelectedSquare){
-    if(piece&&piece.color===game.turn()){
-      tapSelectedSquare=square;
-      ground.set({selected:square});
-    }
-    return;
-  }
-
-  if(square===tapSelectedSquare){
-    tapSelectedSquare=null;
-    ground.set({selected:undefined});
-    return;
-  }
-
-  if(piece&&piece.color===game.turn()){
-    tapSelectedSquare=square;
-    ground.set({selected:square});
-    return;
-  }
-
-  const from=tapSelectedSquare;
-  tapSelectedSquare=null;
-  const movedSuccessfully=commitHumanMove(from,square);
-  if(!movedSuccessfully){
-    ground.set({selected:undefined});
-    refresh();
-  }
-}
-board.addEventListener("pointerdown",event=>{
-  if(event.button!==undefined&&event.button!==0)return;
-  boardPointerStart={x:event.clientX,y:event.clientY,pointerId:event.pointerId};
-},true);
-board.addEventListener("pointerup",event=>{
-  const start=boardPointerStart;
-  if(!start||start.pointerId!==event.pointerId)return;
-  boardPointerStart=null;
-  const distance=Math.hypot(event.clientX-start.x,event.clientY-start.y);
-  // The same 8px threshold is used by Chessground's drag configuration.
-  // Larger movement belongs exclusively to Chessground's drag handler.
-  if(distance<=8){
-    event.preventDefault();
-    handleBoardTap(squareAtPoint(event.clientX,event.clientY));
-  }else{
-    tapSelectedSquare=null;
-  }
-},true);
-board.addEventListener("pointercancel",()=>{
-  boardPointerStart=null;
-},true);
 
 $("reviewPrev").onclick=()=>{if(reviewPly!==null)showReview(reviewPly-1)};
 $("reviewNext").onclick=()=>{if(reviewPly!==null)showReview(reviewPly+1)};
@@ -388,8 +327,15 @@ $("mode").onchange=e=>{
   const againstEngine=e.target.value==="engine";
   $("blackName").textContent=againstEngine?"Stockfish 19":"Black";
   $("engineLevelRow").hidden=!againstEngine;$("engineTools").hidden=!againstEngine;$("hintMessage").textContent="Ask Stockfish for a move suggestion.";hintArrow=null;
-  if(againstEngine){startEngine();if(engineReady&&game.turn()==="b")requestEngineMove()}
-  else{stopEngine();engineStatus("Stockfish engine is idle.")}
+  if(againstEngine){
+    startEngine();
+    refresh();
+    if(engineReady&&game.turn()==="b")requestEngineMove();
+  }else{
+    stopEngine();
+    engineStatus("Stockfish engine is idle.");
+    refresh();
+  }
 };
 $("engineLevel").onchange=e=>{
   engineLevel=Number(e.target.value)||3;
