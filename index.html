@@ -12,7 +12,7 @@
 #promotionPicker.reverse{flex-direction:column-reverse}
 #promotionPicker button{display:flex;flex:1 1 0;align-items:center;justify-content:center;width:100%;min-width:0;min-height:0;margin:0;padding:1px;border:0;border-bottom:1px solid rgba(45,52,45,.12);border-radius:0;background:#fff;touch-action:manipulation;cursor:pointer;transition:background-color .12s ease}
 #promotionPicker button:last-child{border-bottom:0}
-#promotionPicker button svg{display:block;width:86%;height:86%;max-width:48px;max-height:48px;overflow:visible}
+#promotionPicker button svg{display:block;width:86%;height:86%;max-width:48px;max-height:48px;overflow:visible;shape-rendering:geometricPrecision}
 #promotionPicker button:active{background:#e8eee2}
 #promotionPicker button:focus-visible{outline:2px solid #6d8b4b;outline-offset:-2px}
 #promotionPicker button[data-cancel]{flex-grow:.72;font-family:Arial,sans-serif;font-size:clamp(18px,4.8vw,26px);font-weight:500;color:#777d73;text-shadow:none}
@@ -21,13 +21,15 @@
 <header><div class="brand">♟ <span>Stockfish</span> Chess</div><div class="status">Local chess ready</div></header><main>
 <section class="panel"><div class="topline"><h2>Play a game</h2><select id="mode"><option value="friend">Play a Friend</option><option value="bot">Play Bots (coming next)</option></select></div><div class="player"><span class="avatar">♟</span><span id="blackName">Black</span></div><div id="boardWrap"><div id="board" class="cg-wrap theme-chess"></div><div id="promotionBackdrop" aria-hidden="true"></div><div id="promotionPicker" role="group" aria-label="Choose promotion piece">
 <button type="button" data-piece="q" aria-label="Promote to queen"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M10 16 17 39H47L54 16 43 24 32 9 21 24Z" fill="#fff" stroke="#343a35" stroke-width="3.2" stroke-linejoin="round"/><circle cx="10" cy="13" r="4" fill="#fff" stroke="#343a35" stroke-width="2.5"/><circle cx="21" cy="21" r="3.5" fill="#fff" stroke="#343a35" stroke-width="2.5"/><circle cx="32" cy="8" r="4" fill="#fff" stroke="#343a35" stroke-width="2.5"/><circle cx="43" cy="21" r="3.5" fill="#fff" stroke="#343a35" stroke-width="2.5"/><circle cx="54" cy="13" r="4" fill="#fff" stroke="#343a35" stroke-width="2.5"/><path d="M17 43H47L51 50H13Z M12 54H52V59H12Z" fill="#fff" stroke="#343a35" stroke-width="3" stroke-linejoin="round"/></svg></button>
-<button type="button" data-piece="n" aria-label="Promote to knight"><svg viewBox="0 0 1075 1270" aria-hidden="true">
-<path d="M395,56 L408,56 L516,163 L640,189 L703,214 L757,245 L810,286 L847,323 L905,406 L935,470 L956,538 L972,658 L971,729 L956,813 L915,967 L908,978 L819,966 L708,959 L493,961 L307,976 L324,928 L367,863 L406,821 L539,705 L566,666 L580,626 L582,592 L574,563 L548,521 L543,521 L471,598 L419,634 L392,646 L324,653 L294,666 L275,683 L240,735 L223,750 L180,747 L126,730 L89,713 L64,690 L55,672 L53,648 L65,612 L190,434 L214,384 L240,303 L264,257 L331,192 L351,164 L371,84Z" fill="#fff"/>
-<path d="M650 220 C770 270 852 380 895 500 C937 620 920 788 872 955 L817 958 C854 825 879 718 870 614 C860 482 790 364 702 303 Z" fill="#d6d6d6"/>
-<path d="M250 690 C292 657 324 656 359 660 L397 677 C355 691 323 722 298 752Z" fill="#dedede"/>
-<path d="M395,56 L408,56 L516,163 L640,189 L703,214 L757,245 L810,286 L847,323 L905,406 L935,470 L956,538 L972,658 L971,729 L956,813 L915,967 L908,978 L819,966 L708,959 L493,961 L307,976 L324,928 L367,863 L406,821 L539,705 L566,666 L580,626 L582,592 L574,563 L548,521 L543,521 L471,598 L419,634 L392,646 L324,653 L294,666 L275,683 L240,735 L223,750 L180,747 L126,730 L89,713 L64,690 L55,672 L53,648 L65,612 L190,434 L214,384 L240,303 L264,257 L331,192 L351,164 L371,84Z" fill="none" stroke="#343a35" stroke-width="48" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M450,306 L421,287 L390,291 L370,306 L358,324 L338,380 L366,368 L416,369 L438,361 L457,335Z" fill="#343a35"/>
-<path d="M189,1128 L199,1085 L220,1053 L254,1029 L311,1011 L512,994 L695,994 L827,1002 L918,1016 L956,1030 L991,1058 L1014,1106 L1019,1213 L1012,1217 L196,1217 L187,1211Z" fill="#fff" stroke="#343a35" stroke-width="48" stroke-linejoin="round" stroke-linecap="round"/>
+<button type="button" data-piece="n" aria-label="Promote to knight"><svg viewBox="0 0 64 64" aria-hidden="true">
+<path d="M17 51C18 45 21 40 26 35L34 28C36 26 36 23 33 21L27 17 22 21 18 29 12 32 9 28 15 21 18 14 27 9 31 5 37 12 45 15C52 18 56 25 56 35V43L52 51Z" fill="#fff" stroke="#343a35" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M39 16C48 21 52 29 51 39L47 48H41C45 38 45 29 39 23Z" fill="#d9d9d9"/>
+<path d="M22 18 27 12 32 18 29 23Z" fill="#fff" stroke="#343a35" stroke-width="2.6" stroke-linejoin="round"/>
+<path d="M18 26C22 21 27 19 33 20L39 24 32 29 26 35 18 38 12 33Z" fill="#fff" stroke="#343a35" stroke-width="3.2" stroke-linejoin="round"/>
+<path d="M23 25C26 22 30 21 34 23" fill="none" stroke="#343a35" stroke-width="2.6" stroke-linecap="round"/>
+<circle cx="25.5" cy="24" r="2.2" fill="#343a35"/>
+<path d="M28 35C34 33 39 29 42 24" fill="none" stroke="#343a35" stroke-width="2.8" stroke-linecap="round"/>
+<path d="M10 53H54V59H10Z" fill="#fff" stroke="#343a35" stroke-width="3.2" stroke-linejoin="round"/>
 </svg></button>
 <button type="button" data-piece="r" aria-label="Promote to rook"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M13 11H22V18H28V11H36V18H42V11H51V26H47L45 49H19L17 26H13Z" fill="#fff" stroke="#343a35" stroke-width="3.2" stroke-linejoin="round"/><path d="M18 29H46M20 46H44M12 53H52V60H12Z" fill="#fff" stroke="#343a35" stroke-width="3" stroke-linejoin="round"/></svg></button>
 <button type="button" data-piece="b" aria-label="Promote to bishop"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 8C22 17 17 25 20 34L24 43H40L44 34C47 25 42 17 32 8Z" fill="#fff" stroke="#343a35" stroke-width="3.2" stroke-linejoin="round"/><path d="m25 17 14 15M24 43H40L45 51H19Z M13 55H51V60H13Z" fill="#fff" stroke="#343a35" stroke-width="3" stroke-linejoin="round"/><circle cx="32" cy="8" r="3.5" fill="#fff" stroke="#343a35" stroke-width="2.5"/></svg></button>
@@ -77,10 +79,15 @@ function cancelPromotionChooser(){
 }
 function selectPromotion(piece){
   if(!pendingPromotion||!["q","n","r","b"].includes(piece))return;
-  const move={from:pendingPromotion.from,to:pendingPromotion.to,promotion:piece};
+  const pending={from:pendingPromotion.from,to:pendingPromotion.to};
+  const move={from:pending.from,to:pending.to,promotion:piece};
   closePromotionChooser();
   const played=game.move(move);
-  if(!played){refresh();$("message").textContent="That promotion could not be completed. Try again.";return}
+  if(!played){
+    refresh();
+    $("message").textContent="Promotion failed. Please try the move again.";
+    return;
+  }
   sound("move");
   refresh();
 }
