@@ -64,9 +64,9 @@ function stopEngine(){
 }
 function startEngine(){
   if(engineReady||engineStarting)return;
-  engineStarting=true;engineStatus("Loading Stockfish 19 Lite… first load downloads about 1.7 MB.");
+  engineStarting=true;engineStatus("Loading Stockfish 19 Lite from this app… first load downloads about 1.7 MB.");
   try{
-    engineWorker=new Worker("./engine-worker.js");
+    engineWorker=new Worker("./engine/stockfish-19-lite-single.js");
     engineWorker.onmessage=event=>{
       const line=String(event.data||"");
       if(line==="ENGINE_SCRIPT_LOADED"){engineStatus("Engine script loaded. Initializing Stockfish WebAssembly…");return}
