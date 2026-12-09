@@ -261,7 +261,23 @@ window.addEventListener("keydown",event=>{
   if(event.key==="Escape"&&pendingPromotion)cancelPromotionChooser();
 });
 ground=Chessground(board,{fen:game.fen(),orientation:"white",coordinates:cfg.coordinates,animation:{enabled:true,duration:180},movable:{free:false,color:"white",dests:destinations(),showDests:true,events:{after:moved}},premovable:{enabled:false}});
+let boardPointerStart=null,suppressNextBoardClick=false;
+board.addEventListener("pointerdown",event=>{
+  boardPointerStart={x:event.clientX,y:event.clientY,id:event.pointerId};
+},true);
+board.addEventListener("pointerup",event=>{
+  if(!boardPointerStart||boardPointerStart.id!==event.pointerId)return;
+  const distance=Math.hypot(event.clientX-boardPointerStart.x,event.clientY-boardPointerStart.y);
+  boardPointerStart=null;
+  if(distance>10){
+    suppressNextBoardClick=true;
+    tapSelectedSquare=null;
+    window.setTimeout(()=>{suppressNextBoardClick=false},400);
+  }
+},true);
+board.addEventListener("pointercancel",()=>{boardPointerStart=null;tapSelectedSquare=null},true);
 board.addEventListener("click",event=>{
+  if(suppressNextBoardClick){suppressNextBoardClick=false;return}
   if(pendingPromotion||reviewPly!==null||event.detail===0)return;
   const rect=board.getBoundingClientRect();
   if(!rect.width||!rect.height)return;
