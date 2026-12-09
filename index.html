@@ -267,13 +267,13 @@ function commitHumanMove(from,to){
   if($("mode").value==="engine"&&(game.turn()==="b"||!engineReady||engineBusy))return false;
   const piece=game.get(from);
   if(piece&&piece.type==="p"&&(to[1]==="8"||to[1]==="1")){
-    tapSelectedSquare=null;
+
     openPromotionChooser(from,to);
     return true;
   }
   const played=game.move({from,to});
   if(!played)return false;
-  tapSelectedSquare=null;
+
   sound("move");
   refresh();
   if($("mode").value==="engine"&&game.turn()==="b")requestEngineMove();
@@ -311,7 +311,7 @@ $("reviewNext").onclick=()=>{if(reviewPly!==null)showReview(reviewPly+1)};
 $("reviewLive").onclick=()=>{reviewPly=null;hintArrow=null;refresh()};
 $("toggleMoves").onclick=()=>{const panel=$("moves"),opening=panel.hidden;panel.hidden=!opening;$("toggleMoves").textContent=opening?"Moves⌃":"Moves⌄";$("toggleMoves").setAttribute("aria-expanded",String(opening))};
 $("hintButton").onclick=requestEngineHint;
-$("appTheme").onchange=e=>{cfg.appTheme=e.target.value;saveCfg();apply()};$("boardTheme").onchange=e=>{cfg.boardTheme=e.target.value;saveCfg();apply()};$("coordinates").onchange=e=>{cfg.coordinates=e.target.checked;saveCfg();apply()};$("sound").onchange=e=>{cfg.sound=e.target.checked;saveCfg();if(cfg.sound)sound("move")};$("testPromotion").onclick=()=>{game.load("7k/P7/8/8/8/8/8/7K w - - 0 1");recorded=false;closePromotionChooser();refresh();$("saveStatus").textContent="Test position loaded. Move the white pawn from a7 to a8 to test the on-board chooser.";};$("flip").onclick=()=>ground.toggleOrientation();$("undo").onclick=()=>{closePromotionChooser();reviewPly=null;if(engineBusy&&engineWorker){engineWorker.postMessage("stop");engineBusy=false;engineTask=null}if(game.undo()){if($("mode").value==="engine"&&game.turn()==="b")game.undo();recorded=false;refresh();if($("mode").value==="engine"&&game.turn()==="b")requestEngineMove()}};
+$("appTheme").onchange=e=>{cfg.appTheme=e.target.value;saveCfg();apply()};$("boardTheme").onchange=e=>{cfg.boardTheme=e.target.value;saveCfg();apply()};$("coordinates").onchange=e=>{cfg.coordinates=e.target.checked;saveCfg();apply()};$("sound").onchange=e=>{cfg.sound=e.target.checked;saveCfg();if(cfg.sound)sound("move")};$("testPromotion").onclick=()=>{game.load("7k/P7/8/8/8/8/8/7K w - - 0 1");recorded=false;closePromotionChooser();refresh();$("saveStatus").textContent="Test position loaded. Move the white pawn from a7 to a8 to test the on-board chooser.";};$("flip").onclick=()=>{ground.toggleOrientation();refresh()};$("undo").onclick=()=>{closePromotionChooser();reviewPly=null;if(engineBusy&&engineWorker){engineWorker.postMessage("stop");engineBusy=false;engineTask=null}if(game.undo()){if($("mode").value==="engine"&&game.turn()==="b")game.undo();recorded=false;refresh();if($("mode").value==="engine"&&game.turn()==="b")requestEngineMove()}};
 $("newGame").onclick=()=>{if(game.history().length&&!confirm("Start a new game?"))return;closePromotionChooser();reviewPly=null;game.reset();recorded=false;refresh()};
 $("mode").onchange=e=>{
   const againstEngine=e.target.value==="engine";
